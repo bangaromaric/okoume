@@ -69,6 +69,24 @@ A diagnostic is also logged at startup (separating `Mesuré` from `Estimation`).
 
 See `CLAUDE.md` for module layout, the opt-in buildpack-validation test, and gotchas.
 
+## Deploy (Cloud Run, JVM + CDS)
+
+The demo deploys to Cloud Run on **512 Mi** by *eating its own dog food*: with the buildpack's
+default 250 threads, 512 Mi yields a negative heap and the container refuses to start — exactly the
+trap Okoumé flags. Budgeting **50 threads** (`BPL_JVM_THREAD_COUNT=50`) brings the heap back to
+~135 MiB. Okoumé, deployed on half the RAM, by its own advice.
+
+```powershell
+# Okoumé-optimized profile (default): 512Mi + 50 threads + --cpu-boost
+.\deploy\cloudRunDeploy.ps1
+
+# Safe profile (no thread tuning):
+.\deploy\cloudRunDeploy.ps1 -Memory 1Gi -ThreadCount 0
+```
+
+`skaffold.yaml` + `service.yaml` enable the **Cloud Code** workflow in IntelliJ (local Cloud Run
+emulator + deploy). Full prerequisites and the dogfooding story: **`docs/deploy-cloud-run.md`**.
+
 ## Modules
 
 - **okoume-core** — pure-Java engine (memory formula + cost model + advisor), zero Spring.

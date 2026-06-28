@@ -1,0 +1,30 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: okoume
+build:
+  artifacts:
+    # Build de la démo via Paketo Buildpacks (JVM + CDS).
+    # Le projet est multi-module : on cible explicitement okoume-demo et on
+    # construit aussi ses dépendances (-am), sinon pack/Paketo échoue sur le
+    # reactor (okoume-core n'a pas de main class).
+    - image: okoume-demo
+      buildpacks:
+        builder: paketobuildpacks/builder-jammy-base
+        env:
+          - BP_MAVEN_BUILT_MODULE=okoume-demo
+          - "BP_MAVEN_BUILD_ARGUMENTS=-Dmaven.test.skip=true -pl okoume-demo -am package"
+          - BP_JVM_CDS_ENABLED=true
+manifests:
+  rawYaml:
+    - service.yaml
+deploy:
+  cloudrun:
+    # projectid / region : à renseigner (ou fournis par Cloud Code à l'exécution).
+    projectid: votre-projet-gcp
+    region: europe-west1
+profiles:
+  # Itération locale dans l'émulateur Cloud Run de Cloud Code (la vidéo).
+  - name: local
+    activation:
+      - command: dev

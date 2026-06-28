@@ -1,0 +1,37 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: okoume
+  labels:
+    cloud.googleapis.com/location: europe-west1   # ajuste à ta région
+  annotations:
+    # Boost CPU au démarrage : amortit le cold start de la JVM (whitepaper §2.1).
+    run.googleapis.com/startup-cpu-boost: "true"
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 80
+      containers:
+        # Skaffold/Cloud Code remplace cette image par celle qu'il construit.
+        - image: okoume-demo
+          ports:
+            - containerPort: 8080
+          env:
+            # DOGFOODING : Okoumé applique sa propre reco. Avec les 250 threads par
+            # défaut du buildpack, 512Mi -> heap négatif -> refus de démarrage.
+            # 50 threads -> heap ~135 MiB -> OK sur la moitié de la RAM.
+            - name: BPL_JVM_THREAD_COUNT
+              value: "50"
+            - name: SERVER_TOMCAT_THREADS_MAX
+              value: "50"
+            - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
+              value: "health,rightsizing"
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi

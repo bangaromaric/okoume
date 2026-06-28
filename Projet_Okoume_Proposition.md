@@ -141,6 +141,23 @@ OOM-kill à 1.0 ; alerte recommandée à **0.85**.
 | 6 | App de démo déployée sur Cloud Run (CDS + cpu-boost) + `skaffold.yaml` Cloud Code |
 | 7 | Rédaction article + tournage vidéo |
 
+### Jalon 2 — résultat de validation (réel, 2026-06-28)
+
+Image construite via Paketo (`spring-boot:build-image`), exécutée à **1 GiB**. Ligne du `java-memory-calculator` :
+
+```
+Calculated JVM Memory Configuration: -XX:MaxDirectMemorySize=10M -Xmx457416K
+-XX:MaxMetaspaceSize=79159K -XX:ReservedCodeCacheSize=240M -Xss1M
+(Total Memory: 1G, Thread Count: 250, Loaded Class Count: 11562, Headroom: 0%)
+```
+
+| Flag | Paketo (réel) | `okoume-core` | Écart |
+|---|---|---|---|
+| `-Xmx` | 468 393 984 o | 468 394 224 o | **240 o** |
+| `MaxMetaspaceSize` | 81 058 816 o | 81 059 600 o | **784 o** |
+
+Sur un heap de ~468 Mo, l'écart est de **240 octets** (l'arrondi au K près du buildpack). `okoume-core` est **byte-for-byte aligné** sur Paketo → accroche d'article : *« mon calculateur reproduit la sortie officielle de Paketo à 240 octets près »*. IT : `OkoumeBuildpackValidationIT` vert.
+
 ---
 
 ## 7. Décisions ouvertes

@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ga.banga</groupId>
+    <artifactId>okoume-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>Okoumé</name>
+    <description>Right-sizing JVM / FinOps diagnostics for Spring Boot on Google Cloud Run</description>
+    <url>https://github.com/bangaromaric/okoume</url>
+
+    <licenses>
+        <license>
+            <name>Apache-2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>BANGA Romaric</name>
+            <email>bangaromaric@gmail.com</email>
+            <url>https://ban.ga</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:https://github.com/bangaromaric/okoume.git</connection>
+        <developerConnection>scm:git:https://github.com/bangaromaric/okoume.git</developerConnection>
+        <url>https://github.com/bangaromaric/okoume</url>
+    </scm>
+
+    <modules>
+        <module>okoume-core</module>
+        <module>okoume-spring-boot-autoconfigure</module>
+        <module>okoume-spring-boot-starter</module>
+        <module>okoume-demo</module>
+    </modules>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.release>25</maven.compiler.release>
+
+        <spring-boot.version>4.1.0</spring-boot.version>
+
+        <!-- Plugin versions pinned explicitly: this reactor does NOT inherit
+             spring-boot-starter-parent (so okoume-core stays Spring-free). -->
+        <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.5.2</maven-failsafe-plugin.version>
+
+        <!-- Tests tagged @Tag("buildpack") require Docker -> excluded by default,
+             re-enabled via the `buildpack` profile below. -->
+        <junit.excluded.groups>buildpack</junit.excluded.groups>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!-- BOM import only: aligns dependency versions across modules
+                 without dragging the Spring Boot parent build model. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
+                    <configuration>
+                        <release>${maven.compiler.release}</release>
+                        <!-- Spring binds @ConfigurationProperties/constructor params by name -->
+                        <parameters>true</parameters>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>${maven-surefire-plugin.version}</version>
+                    <configuration>
+                        <excludedGroups>${junit.excluded.groups}</excludedGroups>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${maven-failsafe-plugin.version}</version>
+                    <configuration>
+                        <excludedGroups>${junit.excluded.groups}</excludedGroups>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>integration-test</goal>
+                                <goal>verify</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+    <profiles>
+        <!-- Opt-in: runs the @Tag("buildpack") integration tests (requires Docker). -->
+        <profile>
+            <id>buildpack</id>
+            <properties>
+                <junit.excluded.groups></junit.excluded.groups>
+            </properties>
+        </profile>
+    </profiles>
+</project>

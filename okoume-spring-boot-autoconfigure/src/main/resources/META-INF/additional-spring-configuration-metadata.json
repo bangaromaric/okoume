@@ -1,0 +1,27 @@
+{
+  "properties": [
+    {
+      "name": "okoume.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables Okoumé right-sizing diagnostics.",
+      "defaultValue": true
+    },
+    {
+      "name": "okoume.cost.currency",
+      "type": "ga.banga.okoume.core.cost.Currency",
+      "description": "Currency to report the cost estimate in (USD or XAF/FCFA).",
+      "defaultValue": "XAF"
+    },
+    {
+      "name": "okoume.cost.region-tier",
+      "type": "java.lang.Integer",
+      "description": "Cloud Run pricing region tier (1 = Tier 1 always-allocated, otherwise request-based).",
+      "defaultValue": 1
+    },
+    {
+      "name": "okoume.observe.service",
+      "type": "java.lang.String",
+      "description": "Cloud Run service name to read p99 memory utilization for (Phase 2). Null disables observation."
+    }
+  ]
+}

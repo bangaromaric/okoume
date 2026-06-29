@@ -11,6 +11,7 @@ import ga.banga.okoume.core.cost.Pricing;
 import ga.banga.okoume.core.memory.HeapCalculation;
 import ga.banga.okoume.core.memory.MemoryCalculator;
 import ga.banga.okoume.core.memory.MemoryCalculatorInputs;
+import org.springframework.beans.factory.ObjectProvider;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -27,10 +28,13 @@ public class RightsizingService {
 
     private final MeasuredMemoryReader reader;
     private final OkoumeProperties properties;
+    private final ObjectProvider<MemoryObserver> observers;
 
-    public RightsizingService(MeasuredMemoryReader reader, OkoumeProperties properties) {
+    public RightsizingService(MeasuredMemoryReader reader, OkoumeProperties properties,
+                              ObjectProvider<MemoryObserver> observers) {
         this.reader = reader;
         this.properties = properties;
+        this.observers = observers;
     }
 
     public RightsizingReport report() {
@@ -48,10 +52,19 @@ public class RightsizingService {
         return new RightsizingReport(
                 measuredView(measured),
                 new RightsizingReport.Estimated(whatIfView(measured, heap, suggestion), costView(cost, currency)),
-                new RightsizingReport.Observed(null, "set okoume.observe.service for live p99 (Phase 2)"),
+                resolveObserved(),
                 new RightsizingReport.SuggestionView(suggestion.action().name(), suggestion.options()),
                 assumptions(measured),
                 confidence());
+    }
+
+    /** Uses the Cloud Monitoring observer when present (Phase 2), else a placeholder. */
+    private RightsizingReport.Observed resolveObserved() {
+        MemoryObserver observer = observers.getIfAvailable();
+        if (observer != null) {
+            return observer.observe();
+        }
+        return new RightsizingReport.Observed(null, "set okoume.observe.service for live p99 (Phase 2)");
     }
 
     private CostEstimate estimateCost(MeasuredMemory measured) {

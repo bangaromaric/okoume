@@ -37,6 +37,24 @@ class OkoumeAutoConfigurationTests {
     }
 
     @Test
+    void omitsObserverWhenNoServiceConfigured() {
+        runner.run(ctx -> assertThat(ctx).doesNotHaveBean(MemoryObserver.class));
+    }
+
+    @Test
+    void registersObserverWhenServiceConfigured() {
+        runner.withPropertyValues("okoume.observe.service=okoume", "okoume.observe.project-id=demo")
+                .run(ctx -> assertThat(ctx).hasSingleBean(MemoryObserver.class));
+    }
+
+    @Test
+    void omitsObserverWhenAuthLibraryAbsent() {
+        runner.withClassLoader(new FilteredClassLoader(com.google.auth.oauth2.GoogleCredentials.class))
+                .withPropertyValues("okoume.observe.service=okoume")
+                .run(ctx -> assertThat(ctx).doesNotHaveBean(MemoryObserver.class));
+    }
+
+    @Test
     void disabledByProperty() {
         runner.withPropertyValues("okoume.enabled=false")
                 .run(ctx -> assertThat(ctx).doesNotHaveBean(RightsizingService.class));

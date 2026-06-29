@@ -22,6 +22,17 @@
       "name": "okoume.observe.service",
       "type": "java.lang.String",
       "description": "Cloud Run service name to read p99 memory utilization for (Phase 2). Null disables observation."
+    },
+    {
+      "name": "okoume.observe.project-id",
+      "type": "java.lang.String",
+      "description": "GCP project id that owns the metrics. Required when observation is enabled."
+    },
+    {
+      "name": "okoume.observe.window-days",
+      "type": "java.lang.Integer",
+      "description": "Look-back window (days) for the p99 memory-utilization query.",
+      "defaultValue": 30
     }
   ]
 }

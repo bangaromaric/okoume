@@ -112,11 +112,14 @@ public class OkoumeProperties {
         }
     }
 
-    /** Optional live observation via Cloud Monitoring (Phase 2 — inactive in this release). */
+    /** Optional live observation via Cloud Monitoring (Phase 2). */
     public static class Observe {
 
         /** Cloud Run service name to read p99 memory utilization for. Null = disabled. */
         private String service;
+
+        /** GCP project id that owns the metrics. Required when observation is enabled. */
+        private String projectId;
 
         /** Look-back window, in days. */
         private int windowDays = 30;
@@ -127,6 +130,14 @@ public class OkoumeProperties {
 
         public void setService(String service) {
             this.service = service;
+        }
+
+        public String getProjectId() {
+            return projectId;
+        }
+
+        public void setProjectId(String projectId) {
+            this.projectId = projectId;
         }
 
         public int getWindowDays() {

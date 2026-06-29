@@ -41,6 +41,11 @@ management.endpoint.rightsizing.access=read-only
 okoume.cost.currency=XAF
 okoume.cost.min-instances=0
 okoume.cost.requests-per-month=2000000
+
+# Optional (Phase 2): live p99 from Cloud Monitoring. Needs
+# com.google.auth:google-auth-library-oauth2-http on the classpath + ADC.
+okoume.observe.service=okoume
+okoume.observe.project-id=your-gcp-project
 ```
 
 Then `GET /actuator/rightsizing`:

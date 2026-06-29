@@ -137,8 +137,8 @@ OOM-kill à 1.0 ; alerte recommandée à **0.85**.
 | 2 | **Test de validation contre le buildpack** : `spring-boot:build-image`, capture des flags JVM réels (`-Xmx`, `-XX:MaxMetaspaceSize`…), assertion que `okoume-core` les reproduit à l'octet près. *(Transforme « j'estime » en « j'ai vérifié » — section d'article clé.)* |
 | 3 | `okoume-spring-boot-starter` : auto-config + lecture JMX/cgroup (`measured`) + endpoint `/actuator/rightsizing` + log de démarrage |
 | 4 | `CostModel` + `RightsizingAdvisor` (bloc `estimated` avec `assumptions`/`confidence`) |
-| 5 | *(Phase 2)* Mode Observe : intégration Cloud Monitoring (p99) + profil de trafic tiré des métriques |
-| 6 | App de démo déployée sur Cloud Run (CDS + cpu-boost) + `skaffold.yaml` Cloud Code |
+| 5 | ✅ Mode Observe : `CloudMonitoringObserver` (RestClient + ADC, léger — pas le SDK gRPC) lit le p99 de `container/memory/utilizations` via l'API REST Monitoring. Optionnel/conditionnel (`@ConditionalOnClass` google-auth + `okoume.observe.service`). Dégrade en note si pas de creds/données. |
+| 6 | ✅ App de démo déployable sur Cloud Run (CDS + cpu-boost) : `deploy/cloudRunDeploy.ps1` + `skaffold.yaml`/`service.yaml` Cloud Code |
 | 7 | Rédaction article + tournage vidéo |
 
 ### Jalon 2 — résultat de validation (réel, 2026-06-28)

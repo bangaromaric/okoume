@@ -1,5 +1,6 @@
 package ga.banga.okoume.autoconfigure;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -33,8 +34,9 @@ public class OkoumeAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public RightsizingService okoumeRightsizingService(MeasuredMemoryReader reader, OkoumeProperties properties) {
-        return new RightsizingService(reader, properties);
+    public RightsizingService okoumeRightsizingService(MeasuredMemoryReader reader, OkoumeProperties properties,
+                                                       ObjectProvider<MemoryObserver> observers) {
+        return new RightsizingService(reader, properties, observers);
     }
 
     @Bean
@@ -52,6 +54,25 @@ public class OkoumeAutoConfiguration {
         @ConditionalOnMissingBean
         public RightsizingEndpoint okoumeRightsizingEndpoint(RightsizingService service) {
             return new RightsizingEndpoint(service);
+        }
+    }
+
+    /**
+     * Phase 2 — live observation. Registered only when the Google auth library and Spring's
+     * RestClient are present AND a target service is configured via {@code okoume.observe.service}.
+     */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = {
+            "com.google.auth.oauth2.GoogleCredentials",
+            "org.springframework.web.client.RestClient"
+    })
+    @ConditionalOnProperty(prefix = "okoume.observe", name = "service")
+    static class MonitoringObserveConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean
+        public MemoryObserver okoumeCloudMonitoringObserver(OkoumeProperties properties) {
+            return new CloudMonitoringObserver(properties);
         }
     }
 }
